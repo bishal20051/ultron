@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Cloud Dashboard</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,sans-serif;background:#f4f5f7;color:#1a1a1a;font-size:14px}
+.topbar{background:#fff;border-bottom:1px solid #e5e7eb;padding:12px 20px;display:flex;align-items:center;justify-content:space-between}
+.topbar-left{display:flex;align-items:center;gap:10px}
+.logo{font-size:16px;font-weight:600;color:#1a1a1a}
+.logo span{color:#378add}
+.nav-tabs{display:flex;gap:2px}
+.nav-tab{padding:6px 14px;border-radius:6px;cursor:pointer;font-size:13px;color:#6b7280;border:none;background:none}
+.nav-tab.active{background:#e6f1fb;color:#185fa5;font-weight:500}
+.topbar-right{display:flex;align-items:center;gap:8px}
+.period-sel{font-size:12px;padding:5px 10px;border-radius:6px;border:1px solid #d1d5db;background:#fff;color:#374151}
+.btn-sm{font-size:12px;padding:5px 12px;border-radius:6px;border:1px solid #d1d5db;background:#fff;cursor:pointer;color:#374151}
+.btn-sm:hover{background:#f9fafb}
+.alert-bar{background:#fef3c7;border-bottom:1px solid #fde68a;padding:8px 20px;display:flex;align-items:center;gap:8px;font-size:12px;color:#92400e}
+.main{padding:16px 20px;display:flex;flex-direction:column;gap:14px}
+.row{display:grid;gap:12px}
+.row-4{grid-template-columns:repeat(4,1fr)}
+.row-3{grid-template-columns:repeat(3,1fr)}
+.row-2{grid-template-columns:1.6fr 1fr}
+.row-2b{grid-template-columns:1fr 1fr}
+.row-2c{grid-template-columns:1.2fr 1fr}
+.kpi{background:#fff;border-radius:10px;padding:14px 16px;border:1px solid #e5e7eb}
+.kpi-label{font-size:11px;color:#6b7280;margin-bottom:6px;display:flex;align-items:center;gap:5px}
+.kpi-val{font-size:24px;font-weight:600;color:#111}
+.kpi-delta{font-size:11px;margin-top:4px}
+.delta-up{color:#dc2626}.delta-dn{color:#16a34a}.delta-neu{color:#6b7280}
+.card{background:#fff;border-radius:10px;padding:14px 16px;border:1px solid #e5e7eb}
+.card-title{font-size:13px;font-weight:500;color:#111;margin-bottom:10px;display:flex;align-items:center;justify-content:space-between}
+.card-title-txt{display:flex;align-items:center;gap:6px}
+.badge{font-size:10px;padding:2px 7px;border-radius:10px;font-weight:500}
+.badge-red{background:#fee2e2;color:#991b1b}
+.badge-amber{background:#fef3c7;color:#92400e}
+.badge-green{background:#dcfce7;color:#166534}
+.badge-blue{background:#dbeafe;color:#1e40af}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:11px;color:#6b7280;margin-bottom:8px}
+.legend-dot{width:10px;height:10px;border-radius:2px;display:inline-block;margin-right:3px;vertical-align:middle}
+canvas{display:block}
+.svc-row{display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid #f3f4f6}
+.svc-row:last-child{border-bottom:none}
+.svc-name{font-size:12px;color:#374151;width:110px;flex-shrink:0}
+.svc-bar-bg{flex:1;height:6px;background:#f3f4f6;border-radius:3px;overflow:hidden}
+.svc-fill{height:100%;border-radius:3px}
+.svc-amt{font-size:11px;color:#6b7280;width:42px;text-align:right;flex-shrink:0}
+.svc-badge{flex-shrink:0}
+.opti-item{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid #f3f4f6}
+.opti-item:last-child{border-bottom:none}
+.opti-icon{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.opti-icon-amber{background:#fef3c7}
+.opti-icon-blue{background:#dbeafe}
+.opti-icon-green{background:#dcfce7}
+.opti-title{font-size:12px;font-weight:500;color:#111}
+.opti-desc{font-size:11px;color:#6b7280;margin-top:2px}
+.opti-save{font-size:11px;color:#16a34a;font-weight:500;margin-top:3px}
+.region-row{display:flex;align-items:center;justify-content:space-between;padding:6px 0;border-bottom:1px solid #f3f4f6}
+.region-row:last-child{border-bottom:none}
+.region-left{display:flex;align-items:center;gap:8px;font-size:12px;color:#374151}
+.region-right{text-align:right}
+.region-amt{font-size:13px;font-weight:500;color:#111}
+.region-pct{font-size:11px;color:#6b7280}
+.provider-pill{font-size:10px;padding:1px 6px;border-radius:4px;font-weight:500}
+.pill-aws{background:#fef3c7;color:#92400e}
+.pill-az{background:#dbeafe;color:#1e40af}
+.pill-gcp{background:#dcfce7;color:#166534}
+.heat-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin-top:8px}
+.heat-cell{height:28px;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:500;cursor:default}
+.heat-label-row{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin-bottom:4px}
+.heat-label{font-size:10px;color:#9ca3af;text-align:center}
+.util-row{display:flex;align-items:center;gap:8px;padding:5px 0}
+.util-name{font-size:12px;color:#374151;width:80px;flex-shrink:0}
+.util-bar-bg{flex:1;height:8px;background:#f3f4f6;border-radius:4px;overflow:hidden}
+.util-fill{height:100%;border-radius:4px;transition:width .5s}
+.util-pct{font-size:12px;font-weight:500;width:36px;text-align:right;flex-shrink:0}
+.section-title{font-size:12px;font-weight:500;color:#6b7280;letter-spacing:.05em;text-transform:uppercase;margin-bottom:2px}
+.forecast-legend{display:flex;gap:16px;font-size:11px;color:#6b7280;margin-bottom:6px}
+.btn-action{font-size:12px;padding:6px 14px;border-radius:6px;border:1px solid #d1d5db;background:#f9fafb;cursor:pointer;color:#374151;width:100%;margin-top:10px}
+.btn-action:hover{background:#f3f4f6}
+.anomaly-dot{width:8px;height:8px;border-radius:50%;background:#dc2626;display:inline-block;margin-right:4px}
+.tab-section{display:none}
+.tab-section.active{display:block}
+.budget-row{display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid #f3f4f6}
+.budget-row:last-child{border-bottom:none}
+.budget-team{font-size:12px;color:#374151;width:90px;flex-shrink:0}
+.budget-bar-bg{flex:1;height:8px;background:#f3f4f6;border-radius:4px;overflow:hidden;position:relative}
+.budget-fill{height:100%;border-radius:4px}
+.budget-over{background:#ef4444}
+.budget-warn{background:#f59e0b}
+.budget-ok{background:#22c55e}
+.budget-amt{font-size:11px;color:#6b7280;width:60px;text-align:right;flex-shrink:0}
+</style>
+</head>
+<body>
+<h2 class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)">Cloud Computing Usage and Cost Analysis Dashboard — multi-cloud spend, utilization, optimization opportunities, and forecasting.</h2>
+
+<div class="topbar">
+  <div class="topbar-left">
+    <div class="logo"><i class="ti ti-cloud" style="font-size:18px;vertical-align:-3px;color:#378add" aria-hidden="true"></i> <span>Cloud</span>Lens</div>
+    <div class="nav-tabs">
+      <button class="nav-tab active" onclick="switchTab('overview',this)">Overview</button>
+      <button class="nav-tab" onclick="switchTab('usage',this)">Usage</button>
+      <button class="nav-tab" onclick="switchTab('cost',this)">Cost trends</button>
+      <button class="nav-tab" onclick="switchTab('optimize',this)">Optimization</button>
+    </div>
+  </div>
+  <div class="topbar-right">
+    <select class="period-sel" id="periodSel" onchange="onPeriodChange()">
+      <option value="30">Last 30 days</option>
+      <option value="90">Last 90 days</option>
+      <option value="180">Last 6 months</option>
+    </select>
+    <button class="btn-sm"><i class="ti ti-download" aria-hidden="true"></i> Export</button>
+    <button class="btn-sm"><i class="ti ti-bell" aria-hidden="true"></i> Alerts</button>
+  </div>
+</div>
+
+<div class="alert-bar">
+  <i class="ti ti-alert-triangle" aria-hidden="true" style="color:#d97706"></i>
+  <strong>Budget alert:</strong>&nbsp;AWS EC2 spend is 18% over forecast this month. &nbsp;|&nbsp; <span class="anomaly-dot"></span>Anomaly detected: GCP data transfer spike on May 24 (+340%)
+</div>
+
+<div class="main">
+
+<!-- KPI Row -->
+<div class="row row-4">
+  <div class="kpi">
+    <div class="kpi-label"><i class="ti ti-currency-dollar" aria-hidden="true" style="color:#378add"></i> Total spend</div>
+    <div class="kpi-val" id="kpiSpend">$84,320</div>
+    <div class="kpi-delta delta-up" id="kpiSpendD"><i class="ti ti-trending-up" aria-hidden="true"></i> +12.4% vs last period</div>
+  </div>
+  <div class="kpi">
+    <div class="kpi-label"><i class="ti ti-server" aria-hidden="true" style="color:#1d9e75"></i> Active resources</div>
+    <div class="kpi-val" id="kpiRes">1,247</div>
+    <div class="kpi-delta delta-up" id="kpiResD"><i class="ti ti-trending-up" aria-hidden="true"></i> +8 new this period</div>
+  </div>
+  <div class="kpi">
+    <div class="kpi-label"><i class="ti ti-cpu" aria-hidden="true" style="color:#ef9f27"></i> Avg CPU utilization</div>
+    <div class="kpi-val" id="kpiCpu">41%</div>
+    <div class="kpi-delta delta-dn" id="kpiCpuD"><i class="ti ti-trending-down" aria-hidden="true"></i> -3% from last period</div>
+  </div>
+  <div class="kpi">
+    <div class="kpi-label"><i class="ti ti-leaf" aria-hidden="true" style="color:#22c55e"></i> Savings opportunity</div>
+    <div class="kpi-val" id="kpiSave">$14,800</div>
+    <div class="kpi-delta delta-neu" id="kpiSaveD">17.5% of total spend</div>
+  </div>
+</div>
+
+<!-- OVERVIEW TAB -->
+<div id="tab-overview" class="tab-section active">
+  <div class="row row-2">
+    <div class="card">
+      <div class="card-title"><span class="card-title-txt"><i class="ti ti-chart-line" aria-hidden="true" style="color:#378add"></i> Monthly spend trend</span></div>
+      <div class="legend">
+        <span><span class="legend-dot" style="background:#378add"></span>AWS</span>
+        <span><span class="legend-dot" style="background:#1d9e75;border:2px dashed #1d9e75;background:none;width:18px;height:0;border-radius:0;display:inline-block;vertical-align:middle;margin-right:3px"></span>Azure</span>
+        <span><span class="legend-dot" style="background:#ef9f27"></span>GCP</span>
+      </div>
+      <div style="position:relative;width:100%;height:200px"><canvas id="trendChart" role="img" aria-label="Line chart of monthly cloud spend Dec 2025 to May 2026 for AWS, Azure and GCP">AWS rising $32k–$44k, Azure stable $18–23k, GCP growing $14–18k.</canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="card-title-txt"><i class="ti ti-chart-donut" aria-hidden="true" style="color:#ef9f27"></i> Spend by provider</span></div>
+      <div style="position:relative;width:100%;height:160px"><canvas id="provChart" role="img" aria-label="Donut chart: AWS 52%, Azure 27%, GCP 21%">AWS 52%, Azure 27%, GCP 21%.</canvas></div>
+      <div style="display:flex;flex-direction:column;gap:5px;margin-top:10px">
+        <div style="display:flex;justify-content:space-between;font-size:12px"><span style="display:flex;align-items:center;gap:5px"><span style="width:10px;height:10px;border-radius:2px;background:#378add;display:inline-block"></span>AWS</span><span style="font-weight:500">$43,846 · 52%</span></div>
+        <div style="display:flex;justify-content:space-between;font-size:12px"><span style="display:flex;align-items:center;gap:5px"><span style="width:10px;height:10px;border-radius:2px;background:#1d9e75;display:inline-block"></span>Azure</span><span style="font-weight:500">$22,766 · 27%</span></div>
+        <div style="display:flex;justify-content:space-between;font-size:12px"><span style="display:flex;align-items:center;gap:5px"><span style="width:10px;height:10px;border-radius:2px;background:#ef9f27;display:inline-block"></span>GCP</span><span style="font-weight:500">$17,708 · 21%</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row row-2b">
+    <div class="card">
+      <div class="card-title"><span class="card-title-txt"><i class="ti ti-chart-bar" aria-hidden="true" style="color:#7f77dd"></i> Top services by cost</span></div>
+      <div id="svcList">
+        <div class="svc-row"><span class="svc-name">EC2 Compute</span><div class="svc-bar-bg"><div class="svc-fill" style="width:82%;background:#378add"></div></div><span class="svc-amt">$24.2k</span><span class="svc-badge"><span class="badge badge-red">Over</span></span></div>
+        <div class="svc-row"><span class="svc-name">S3 Storage</span><div class="svc-bar-bg"><div class="svc-fill" style="width:45%;background:#85b7eb"></div></div><span class="svc-amt">$13.3k</span><span class="svc-badge"></span></div>
+        <div class="svc-row"><span class="svc-name">Azure VMs</span><div class="svc-bar-bg"><div class="svc-fill" style="width:40%;background:#1d9e75"></div></div><span class="svc-amt">$11.8k</span><span class="svc-badge"></span></div>
+        <div class="svc-row"><span class="svc-name">RDS / SQL</span><div class="svc-bar-bg"><div class="svc-fill" style="width:28%;background:#5dcaa5"></div></div><span class="svc-amt">$8.3k</span><span class="svc-badge"></span></div>
+        <div class="svc-row"><span class="svc-name">GKE / EKS</span><div class="svc-bar-bg"><div class="svc-fill" style="width:22%;background:#ef9f27"></div></div><span class="svc-amt">$6.5k</span><span class="svc-badge"></span></div>
+        <div class="svc-row"><span class="svc-name">Data Transfer</span><div class="svc-bar-bg"><div class="svc-fill" style="width:14%;background:#ba7517"></div></div><span class="svc-amt">$4.1k</span><span class="svc-badge"><span class="badge badge-amber">Spike</span></span></div>
+        <div class="svc-row"><span class="svc-name">Lambda/Functions</span><div class="svc-bar-bg"><div class="svc-fill" style="width:13%;background:#7f77dd"></div></div><span class="svc-amt">$3.9k</span><span class="svc-badge"></span></div>
+        <div class="svc-row"><span class="svc-name">BigQuery</span><div class="svc-bar-bg"><div class="svc-fill" style="width:9%;background:#afa9ec"></div></div><span class="svc-amt">$2.8k</span><span class="svc-badge"></span></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="card-title-txt"><i class="ti ti-map-pin" aria-hidden="true" style="color:#1d9e75"></i> Cost by region</span></div>
+      <div id="regionList">
+        <div class="region-row"><div class="region-left"><i class="ti ti-map-pin" aria-hidden="true" style="color:#9ca3af;font-size:12px"></i>US East (N. Virginia)<span class="provider-pill pill-aws">AWS</span></div><div class="region-right"><div class="region-amt">$22,400</div><div class="region-pct">26.6%</div></div></div>
+        <div class="region-row"><div class="region-left"><i class="ti ti-map-pin" aria-hidden="true" style="color:#9ca3af;font-size:12px"></i>West Europe (NL)<span class="provider-pill pill-az">Azure</span></div><div class="region-right"><div class="region-amt">$14,900</div><div class="region-pct">17.7%</div></div></div>
+        <div class="region-row"><div class="region-left"><i class="ti ti-map-pin" aria-hidden="true" style="color:#9ca3af;font-size:12px"></i>EU West (Ireland)<span class="provider-pill pill-aws">AWS</span></div><div class="region-right"><div class="region-amt">$12,600</div><div class="region-pct">14.9%</div></div></div>
+        <div class="region-row"><div class="region-left"><i class="ti ti-map-pin" aria-hidden="true" style="color:#9ca3af;font-size:12px"></i>US Central (Iowa)<span class="provider-pill pill-gcp">GCP</span></div><div class="region-right"><div class="region-amt">$9,800</div><div class="region-pct">11.6%</div></div></div>
+        <div class="region-row"><div class="region-left"><i class="ti ti-map-pin" aria-hidden="true" style="color:#9ca3af;font-size:12px"></i>AP Singapore<span class="provider-pill pill-aws">AWS</span></div><div class="region-right"><div class="region-amt">$8,840</div><div class="region-pct">10.5%</div></div></div>
+        <div class="region-row"><div class="region-left"><i class="ti ti-map-pin" aria-hidden="true" style="color:#9ca3af;font-size:12px"></i>East Asia (Tokyo)<span class="provider-pill pill-az">Azure</span></div><div class="region-right"><div class="region-amt">$7,865</div><div class="region-pct">9.3%</div></div></div>
+        <div class="region-row"><div class="region-left"><i class="ti ti-map-pin" aria-hidden="true" style="color:#9ca3af;font-size:12px"></i>Other regions<span class="provider-pill pill-gcp">GCP</span></div><div class="region-right"><div class="region-amt">$7,915</div><div class="region-pct">9.4%</div></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- USAGE TAB -->
+<div id="tab-usage" class="tab-section">
+  <div class="row row-2b">
+    <div class="card">
+      <div class="card-title"><span class="card-title-txt"><i class="ti ti-activity" aria-hidden="true" style="color:#378add"></i> Resource utilization</span></div>
+      <div style="display:flex;flex-direction:column;gap:2px;margin-top:4px">
+        <div class="util-row"><span class="util-name">CPU</span><div class="util-bar-bg"><div class="util-fill" style="width:41%;background:#378add"></div></div><span class="util-pct" style="color:#378add">41%</span></div>
+        <div class="util-row"><span class="util-name">Memory</span><div class="util-bar-bg"><div class="util-fill" style="width:58%;background:#1d9e75"></div></div><span class="util-pct" style="color:#1d9e75">58%</span></div>
+        <div class="util-row"><span class="util-name">Disk I/O</span><div class="util-bar-bg"><div class="util-fill" style="width:72%;background:#ef9f27"></div></div><span class="util-pct" style="color:#ef9f27">72%</span></div>
+        <div class="util-row"><span class="util-name">Network</span><div class="util-bar-bg"><div class="util-fill" style="width:34%;background:#7f77dd"></div></div><span class="util-pct" style="color:#7f77dd">34%</span></div>
+        <div class="util-row"><span class="util-name">GPU</span><div class="util-bar-bg"><div class="util-fill" style="width:19%;background:#d85a30"></div></div><span class="util-pct" style="color:#d85a30">19%</span></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="card-title-txt"><i class="ti ti-chart-pie" aria-hidden="true" style="color:#ef9f27"></i> Service categories</span></div>
+      <div style="position:relative;width:100%;height:200px"><canvas id="catChart" role="img" aria-label="Doughnut chart of service categories: Compute 50%, Storage 22%, Network 14%, Database 10%, Other 4%">Compute 50%, Storage 22%, Network 14%, Database 10%, Other 4%.</canvas></div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;font-size:11px">
+        <span style="display:flex;align-items:center;gap:3px"><span style="width:8px;height:8px;border-radius:2px;background:#378add;display:inline-block"></span>Compute 50%</span>
+        <span style="display:flex;align-items:center;gap:3px"><span style="width:8px;height:8px;border-radius:2px;background:#1d9e75;display:inline-block"></span>Storage 22%</span>
+        <span style="display:flex;align-items:center;gap:3px"><span style="width:8px;height:8px;border-radius:2px;background:#ef9f27;display:inline-block"></span>Network 14%</span>
+        <span style="display:flex;align-items:center;gap:3px"><span style="width:8px;height:8px;border-radius:2px;background:#7f77dd;display:inline-block"></span>Database 10%</span>
+        <span style="display:flex;align-items:center;gap:3px"><span style="width:8px;height:8px;border-radius:2px;background:#d1d5db;display:inline-block"></span>Other 4%</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="card-title-txt"><i class="ti ti-grid-dots" aria-hidden="true" style="color:#7f77dd"></i> Weekly utilization heatmap — CPU % by service</span></div>
+    <div class="heat-label-row">
+      <div class="heat-label">Mon</div><div class="heat-label">Tue</div><div class="heat-label">Wed</div><div class="heat-label">Thu</div><div class="heat-label">Fri</div><div class="heat-label">Sat</div><div class="heat-label">Sun</div>
+    </div>
+    <div id="heatGrid"></div>
+    <div style="display:flex;align-items:center;gap:6px;margin-top:10px;font-size:11px;color:#6b7280">
+      <span>Low</span>
+      <span style="width:14px;height:14px;background:#e6f1fb;border-radius:3px;display:inline-block"></span>
+      <span style="width:14px;height:14px;background:#85b7eb;border-radius:3px;display:inline-block"></span>
+      <span style="width:14px;height:14px;background:#378add;border-radius:3px;display:inline-block"></span>
+      <span style="width:14px;height:14px;background:#185fa5;border-radius:3px;display:inline-block"></span>
+      <span style="width:14px;height:14px;background:#0c447c;border-radius:3px;display:inline-block"></span>
+      <span>High</span>
+    </div>
+  </div>
+</div>
+
+<!-- COST TRENDS TAB -->
+<div id="tab-cost" class="tab-section">
+  <div class="row row-2b">
+    <div class="card">
+      <div class="card-title"><span class="card-title-txt"><i class="ti ti-chart-area" aria-hidden="true" style="color:#378add"></i> 6-month historical trend</span><span class="badge badge-red"><span class="anomaly-dot" style="width:6px;height:6px"></span>Anomaly May 24</span></div>
+      <div class="legend">
+        <span><span class="legend-dot" style="background:#378add"></span>Total spend</span>
+        <span><span style="width:18px;height:0;border-top:2px dashed #ef4444;display:inline-block;vertical-align:middle;margin-right:3px"></span>Budget</span>
+      </div>
+      <div style="position:relative;width:100%;height:220px"><canvas id="histChart" role="img" aria-label="Line chart of 6-month cloud spend vs budget. Total spend rises from $62k in December to $84k in May, exceeding budget from April onward.">Dec $62k, Jan $67k, Feb $72k, Mar $76k, Apr $80k, May $84k vs $82k budget.</canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="card-title-txt"><i class="ti ti-trending-up" aria-hidden="true" style="color:#1d9e75"></i> 3-month forecast</span></div>
+      <div class="forecast-legend">
+        <span style="display:flex;align-items:center;gap:4px"><span style="width:10px;height:10px;border-radius:2px;background:#ef4444;display:inline-block"></span>Without optimization</span>
+        <span style="display:flex;align-items:center;gap:4px"><span style="width:10px;height:10px;border-radius:2px;background:#22c55e;display:inline-block"></span>With optimization</span>
+      </div>
+      <div style="position:relative;width:100%;height:200px"><canvas id="foreChart" role="img" aria-label="Bar chart comparing forecasted spend with and without optimization for June July August. Without: $87k, $91k, $95k. With: $80k, $79k, $76k.">Without: Jun $87k, Jul $91k, Aug $95k. With optimization: Jun $80k, Jul $79k, Aug $76k.</canvas></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="card-title-txt"><i class="ti ti-building" aria-hidden="true" style="color:#7f77dd"></i> Budget vs actual by team</span></div>
+    <div id="budgetList">
+      <div class="budget-row"><span class="budget-team">Platform</span><div class="budget-bar-bg"><div class="budget-fill budget-over" style="width:100%"></div></div><span class="budget-amt">$28k / $24k</span><span class="badge badge-red" style="flex-shrink:0;margin-left:6px">118%</span></div>
+      <div class="budget-row"><span class="budget-team">Data Eng.</span><div class="budget-bar-bg"><div class="budget-fill budget-warn" style="width:88%"></div></div><span class="budget-amt">$22k / $25k</span><span class="badge badge-amber" style="flex-shrink:0;margin-left:6px">88%</span></div>
+      <div class="budget-row"><span class="budget-team">ML/AI</span><div class="budget-bar-bg"><div class="budget-fill budget-warn" style="width:79%"></div></div><span class="budget-amt">$16k / $20k</span><span class="badge badge-amber" style="flex-shrink:0;margin-left:6px">79%</span></div>
+      <div class="budget-row"><span class="budget-team">Frontend</span><div class="budget-bar-bg"><div class="budget-fill budget-ok" style="width:55%"></div></div><span class="budget-amt">$11k / $20k</span><span class="badge badge-green" style="flex-shrink:0;margin-left:6px">55%</span></div>
+      <div class="budget-row"><span class="budget-team">DevOps</span><div class="budget-bar-bg"><div class="budget-fill budget-ok" style="width:43%"></div></div><span class="budget-amt">$7k / $16k</span><span class="badge badge-green" style="flex-shrink:0;margin-left:6px">43%</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- OPTIMIZATION TAB -->
+<div id="tab-optimize" class="tab-section">
+  <div class="row row-2c">
+    <div class="card">
+      <div class="card-title"><span class="card-title-txt"><i class="ti ti-bulb" aria-hidden="true" style="color:#ef9f27"></i> Optimization recommendations</span></div>
+      <div class="opti-item">
+        <div class="opti-icon opti-icon-amber"><i class="ti ti-server-off" aria-hidden="true" style="color:#92400e;font-size:16px"></i></div>
+        <div style="flex:1">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start">
+            <div class="opti-title">Idle EC2 instances (14 found)</div>
+            <span class="badge badge-red">High</span>
+          </div>
+          <div class="opti-desc">14 instances with &lt;5% CPU over 14 days in us-east-1 and eu-west-1</div>
+          <div class="opti-save">Estimated saving: $4,200/mo</div>
+        </div>
+      </div>
+      <div class="opti-item">
+        <div class="opti-icon opti-icon-blue"><i class="ti ti-adjustments" aria-hidden="true" style="color:#1e40af;font-size:16px"></i></div>
+        <div style="flex:1">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start">
+            <div class="opti-title">Right-size overprovisioned VMs</div>
+            <span class="badge badge-amber">Medium</span>
+          </div>
+          <div class="opti-desc">23 Azure VMs consistently using &lt;30% of allocated vCPUs</div>
+          <div class="opti-save">Estimated saving: $6,100/mo</div>
+        </div>
+      </div>
+      <div class="opti-item">
+        <div class="opti-icon opti-icon-green"><i class="ti ti-tag" aria-hidden="true" style="color:#166534;font-size:16px"></i></div>
+        <div style="flex:1">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start">
+            <div class="opti-title">Reserved instance coverage gap</div>
+            <span class="badge badge-green">Low</span>
+          </div>
+          <div class="opti-desc">62% of workloads on on-demand; eligible for 1-yr reservations</div>
+          <div class="opti-save">Estimated saving: $4,500/mo</div>
+        </div>
+      </div>
+      <div class="opti-item">
+        <div class="opti-icon opti-icon-amber"><i class="ti ti-clock-off" aria-hidden="true" style="color:#92400e;font-size:16px"></i></div>
+        <div style="flex:1">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start">
+            <div class="opti-title">Dev/test auto-shutdown scheduling</div>
+            <span class="badge badge-amber">Medium</span>
+          </div>
+          <div class="opti-desc">Dev environments running 24/7; schedule off-hours shutdown</div>
+          <div class="opti-save">Estimated saving: $2,100/mo</div>
+        </div>
+      </div>
+      <button class="btn-action" onclick="sendPrompt('Walk me through a detailed action plan to implement all cloud optimization opportunities including idle EC2 cleanup, VM right-sizing, reserved instance purchasing, and dev/test auto-shutdown')">View full optimization plan ↗</button>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <div class="card">
+        <div class="card-title"><span class="card-title-txt"><i class="ti ti-chart-bar" aria-hidden="true" style="color:#22c55e"></i> Savings potential</span></div>
+        <div style="position:relative;width:100%;height:160px"><canvas id="savingsChart" role="img" aria-label="Horizontal bar chart of savings potential per initiative. Right-size VMs $6.1k, Reserved instances $4.5k, Idle EC2 $4.2k, Dev shutdown $2.1k.">Right-size VMs $6.1k, Reserved $4.5k, Idle EC2 $4.2k, Dev shutdown $2.1k.</canvas></div>
+      </div>
+      <div class="card">
+        <div class="card-title"><span class="card-title-txt"><i class="ti ti-shield-check" aria-hidden="true" style="color:#1d9e75"></i> RI coverage by provider</span></div>
+        <div style="position:relative;width:100%;height:160px"><canvas id="riChart" role="img" aria-label="Bar chart of reserved instance coverage vs on-demand for AWS Azure and GCP. AWS 48% reserved, Azure 55%, GCP 30%.">AWS 48% RI, Azure 55% RI, GCP 30% RI.</canvas></div>
+        <div style="display:flex;gap:12px;margin-top:6px;font-size:11px;color:#6b7280">
+          <span style="display:flex;align-items:center;gap:3px"><span style="width:8px;height:8px;border-radius:2px;background:#1d9e75;display:inline-block"></span>Reserved</span>
+          <span style="display:flex;align-items:center;gap:3px"><span style="width:8px;height:8px;border-radius:2px;background:#d1d5db;display:inline-block"></span>On-demand</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div><!-- end .main -->
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+var isDark = matchMedia('(prefers-color-scheme: dark)').matches;
+var gridC = isDark ? 'rgba(255,255,255,0.07)' : 'rgba(0,0,0,0.05)';
+var tickC = isDark ? '#9ca3af' : '#6b7280';
+
+var months6 = ['Dec','Jan','Feb','Mar','Apr','May'];
+
+new Chart(document.getElementById('trendChart'),{type:'line',data:{labels:months6,datasets:[
+  {label:'AWS',data:[32100,34800,37200,39500,41200,43846],borderColor:'#378add',backgroundColor:'rgba(55,138,221,0.07)',tension:.35,borderWidth:2,pointRadius:3,fill:true,borderDash:[]},
+  {label:'Azure',data:[18200,19100,20400,20900,21800,22766],borderColor:'#1d9e75',backgroundColor:'rgba(29,158,117,0.06)',tension:.35,borderWidth:2,pointRadius:3,fill:true,borderDash:[5,3]},
+  {label:'GCP',data:[13800,14200,15100,15900,16600,17708],borderColor:'#ef9f27',backgroundColor:'rgba(239,159,39,0.05)',tension:.35,borderWidth:2,pointRadius:3,fill:true,borderDash:[2,2]}
+]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{color:tickC,font:{size:11}},grid:{color:gridC}},y:{ticks:{color:tickC,font:{size:11},callback:v=>'$'+(v/1000).toFixed(0)+'k'},grid:{color:gridC}}}}});
+
+new Chart(document.getElementById('provChart'),{type:'doughnut',data:{labels:['AWS','Azure','GCP'],datasets:[{data:[43846,22766,17708],backgroundColor:['#378add','#1d9e75','#ef9f27'],borderWidth:0,hoverOffset:4}]},options:{responsive:true,maintainAspectRatio:false,cutout:'65%',plugins:{legend:{display:false}}}});
+
+new Chart(document.getElementById('catChart'),{type:'doughnut',data:{labels:['Compute','Storage','Network','Database','Other'],datasets:[{data:[50,22,14,10,4],backgroundColor:['#378add','#1d9e75','#ef9f27','#7f77dd','#d1d5db'],borderWidth:0}]},options:{responsive:true,maintainAspectRatio:false,cutout:'60%',plugins:{legend:{display:false}}}});
+
+new Chart(document.getElementById('histChart'),{type:'line',data:{labels:months6,datasets:[
+  {label:'Total spend',data:[62100,67300,72400,76200,80100,84320],borderColor:'#378add',backgroundColor:'rgba(55,138,221,0.1)',tension:.35,borderWidth:2,pointRadius:4,fill:true},
+  {label:'Budget',data:[70000,72000,74000,76000,78000,82000],borderColor:'#ef4444',borderDash:[5,4],borderWidth:1.5,pointRadius:0,fill:false}
+]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{color:tickC,font:{size:11}},grid:{color:gridC}},y:{ticks:{color:tickC,font:{size:11},callback:v=>'$'+(v/1000).toFixed(0)+'k'},grid:{color:gridC}}}}});
+
+new Chart(document.getElementById('foreChart'),{type:'bar',data:{labels:['Jun','Jul','Aug'],datasets:[
+  {label:'Without optimization',data:[87200,90800,94500],backgroundColor:'rgba(239,68,68,0.75)',borderRadius:4,barPercentage:.4},
+  {label:'With optimization',data:[80100,79200,76400],backgroundColor:'rgba(34,197,94,0.75)',borderRadius:4,barPercentage:.4}
+]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{color:tickC,font:{size:11}},grid:{display:false}},y:{ticks:{color:tickC,font:{size:11},callback:v=>'$'+(v/1000).toFixed(0)+'k'},grid:{color:gridC}}}}});
+
+new Chart(document.getElementById('savingsChart'),{type:'bar',data:{labels:['Right-size VMs','Reserved inst.','Idle EC2','Dev shutdown'],datasets:[{data:[6100,4500,4200,2100],backgroundColor:['#1d9e75','#378add','#ef9f27','#7f77dd'],borderRadius:4,barPercentage:.6}]},options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{color:tickC,font:{size:11},callback:v=>'$'+(v/1000).toFixed(0)+'k'},grid:{color:gridC}},y:{ticks:{color:tickC,font:{size:11}},grid:{display:false}}}}});
+
+new Chart(document.getElementById('riChart'),{type:'bar',data:{labels:['AWS','Azure','GCP'],datasets:[
+  {label:'Reserved',data:[48,55,30],backgroundColor:'#1d9e75',borderRadius:4,barPercentage:.55},
+  {label:'On-demand',data:[52,45,70],backgroundColor:'#e5e7eb',borderRadius:4,barPercentage:.55}
+]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{stacked:true,ticks:{color:tickC,font:{size:11}},grid:{display:false}},y:{stacked:true,ticks:{color:tickC,font:{size:11},callback:v=>v+'%'},max:100,grid:{color:gridC}}}}});
+
+function buildHeatmap() {
+  var services=['EC2','RDS','EKS','Lambda','Azure VM','GKE','BigQuery'];
+  var grid=document.getElementById('heatGrid');
+  grid.innerHTML='';
+  var colors=['#e6f1fb','#b5d4f4','#85b7eb','#378add','#185fa5','#0c447c'];
+  services.forEach(svc=>{
+    var row=document.createElement('div');
+    row.style.cssText='display:grid;grid-template-columns:80px repeat(7,1fr);gap:3px;margin-bottom:3px;align-items:center';
+    var lbl=document.createElement('div');
+    lbl.style.cssText='font-size:11px;color:#6b7280;text-align:right;padding-right:8px';
+    lbl.textContent=svc;
+    row.appendChild(lbl);
+    for(var d=0;d<7;d++){
+      var val=Math.round(10+Math.random()*80);
+      if(svc==='Lambda'&&d<5) val=Math.round(5+Math.random()*20);
+      if(svc==='EC2'&&d>=5) val=Math.round(15+Math.random()*25);
+      var idx=Math.min(5,Math.floor(val/18));
+      var cell=document.createElement('div');
+      cell.className='heat-cell';
+      cell.style.background=colors[idx];
+      cell.style.color=idx>2?'#fff':'#374151';
+      cell.textContent=val+'%';
+      row.appendChild(cell);
+    }
+    grid.appendChild(row);
+  });
+}
+buildHeatmap();
+
+function switchTab(name,btn){
+  document.querySelectorAll('.tab-section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(b=>b.classList.remove('active'));
+  document.getElementById('tab-'+name).classList.add('active');
+  btn.classList.add('active');
+}
+
+function onPeriodChange(){
+  var p=parseInt(document.getElementById('periodSel').value);
+  if(p===30){
+    document.getElementById('kpiSpend').textContent='$84,320';
+    document.getElementById('kpiRes').textContent='1,247';
+    document.getElementById('kpiCpu').textContent='41%';
+    document.getElementById('kpiSave').textContent='$14,800';
+    document.getElementById('kpiSpendD').innerHTML='<i class="ti ti-trending-up"></i> +12.4% vs last period';
+    document.getElementById('kpiSpendD').className='kpi-delta delta-up';
+  } else if(p===90){
+    document.getElementById('kpiSpend').textContent='$241,500';
+    document.getElementById('kpiRes').textContent='1,312';
+    document.getElementById('kpiCpu').textContent='43%';
+    document.getElementById('kpiSave').textContent='$39,200';
+    document.getElementById('kpiSpendD').innerHTML='<i class="ti ti-trending-up"></i> +9.1% vs last period';
+    document.getElementById('kpiSpendD').className='kpi-delta delta-up';
+  } else {
+    document.getElementById('kpiSpend').textContent='$468,900';
+    document.getElementById('kpiRes').textContent='1,408';
+    document.getElementById('kpiCpu').textContent='44%';
+    document.getElementById('kpiSave').textContent='$72,100';
+    document.getElementById('kpiSpendD').innerHTML='<i class="ti ti-trending-up"></i> +7.8% vs last period';
+    document.getElementById('kpiSpendD').className='kpi-delta delta-up';
+  }
+}
+</script>
+</body>
+</html>
